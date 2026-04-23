@@ -30,26 +30,14 @@ def constructor(tag=None, pattern=None):
 
 def _reraise_with_line_no(fn):
     @functools.wraps(fn)
-    def wrapper(loader, node):
-        try:
-            return fn(loader, node)
-        except Exception as e:
-            msg = getattr(e, 'message', str(e))
-            raise InvalidNode(
-                "line {}: {}.".format(node.start_mark.line + 1, msg)
-            )
-    return wrapper
+    pass
 
 
 @constructor(pattern=r'\~\+[/\\].+')
 @_reraise_with_line_no
 def glob(loader, node):
     """Construct glob expressions."""
-    value = loader.construct_scalar(node)[len('~+/'):]
-    return os.path.join(
-        os.path.dirname(loader.name),
-        value
-    )
+    pass
 
 
 # todo - all exprs return (parsed_expr, contents -> {lines})?
@@ -58,32 +46,28 @@ def glob(loader, node):
 @_reraise_with_line_no
 def xpath(loader, node):
     """Construct XPath expressions."""
-    value = loader.construct_scalar(node)
-    return XPath(value)
+    pass
 
 
 @constructor
 @_reraise_with_line_no
 def regex(loader, node):
     """Construct regular expressions."""
-    value = loader.construct_scalar(node)
-    return re.compile(value, re.MULTILINE)
+    pass
 
 
 @constructor
 @_reraise_with_line_no
 def verbal(loader, node):
     """Construct verbal expressions."""
-    values = loader.construct_sequence(node)
-    pass  # todo: verbal expressions
+    pass
 
 
 @constructor
 @_reraise_with_line_no
 def chain(loader, node):
     """Construct pipelines of other constructors."""
-    values = loader.construct_sequence(node)
-    pass  # todo: chain constructors (viz. xpath then regex)
+    pass
 
 
 Settings = namedtuple('Settings', 'included excluded allow_ignore')
@@ -91,16 +75,7 @@ Settings = namedtuple('Settings', 'included excluded allow_ignore')
 
 @constructor
 def settings(loader, node):
-    values = loader.construct_mapping(node)
-    try:
-        return Settings(**values)
-    except TypeError:
-        for field in Settings._fields:
-            if field not in values:
-                raise InvalidNode(
-                    "!settings node missing required field `{}`.".format(field)
-                )
-        raise
+    pass
 
 
 Rule = namedtuple('Rule', 'name description expr example instead settings')
@@ -115,13 +90,7 @@ def validate_syntax(rule_clause, clause_type):
 
 def _reraise_with_rule_name(fn):
     @functools.wraps(fn)
-    def wrapper(rule_name, *args, **kwargs):
-        try:
-            return fn(rule_name, *args, **kwargs)
-        except Exception as e:
-            msg = getattr(e, 'message', str(e))
-            raise InvalidNode("rule `{}`: {}".format(rule_name, msg))
-    return wrapper
+    pass
 
 
 @_reraise_with_rule_name
